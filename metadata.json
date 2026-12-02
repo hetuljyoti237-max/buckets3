@@ -1,0 +1,6 @@
+{
+  "name": "NEXUS AI — Enterprise Cloud Intelligence Platform",
+  "description": "An enterprise-grade AI-powered cloud intelligence platform for monitoring cloud infrastructure, data pipelines, AI models, and operational analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

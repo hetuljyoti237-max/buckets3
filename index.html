@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NEXUS AI — Enterprise Cloud Intelligence Platform</title>
+    <meta
+      name="description"
+      content="An enterprise-grade AI-powered cloud intelligence platform for monitoring cloud infrastructure, data pipelines, AI models, and operational analytics."
+    />
+    <meta property="og:title" content="NEXUS AI — Enterprise Cloud Intelligence Platform" />
+    <meta
+      property="og:description"
+      content="Unify your cloud infrastructure, data pipelines, and AI operations into one intelligent command center."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Fonts: Plus Jakarta Sans (Display), DM Sans (Body), JetBrains Mono (Tabular Telemetry) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Stylesheet (Relative path for direct S3 / static deployment) -->
+    <link rel="stylesheet" href="./style.css" />
+
+    <!-- External Libraries (CDN with graceful fallback in script.js) -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"
+      defer
+    ></script>
+    <script src="./script.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#overview">Skip to dashboard</a>
+
+    <!-- Top Navigation Bar -->
+    <header class="site-header" id="site-header">
+      <div class="container header-inner">
+        <!-- Zone 1: Custom Geometric SVG Icon + Brand Wordmark -->
+        <a href="#hero" class="brand-link" aria-label="NEXUS AI Home">
+          <svg
+            class="brand-mark"
+            width="28"
+            height="28"
+            viewBox="0 0 32 32"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <rect
+              x="2"
+              y="2"
+              width="28"
+              height="28"
+              rx="7"
+              stroke="url(#nexus-grad)"
+              stroke-width="2"
+            />
+            <path
+              d="M9.5 22V10L16 16.5L22.5 10V22"
+              stroke="url(#nexus-grad)"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="16" cy="21" r="2" fill="#22D3EE" />
+            <defs>
+              <linearGradient
+                id="nexus-grad"
+                x1="2"
+                y1="2"
+                x2="30"
+                y2="30"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop stop-color="#8B5CF6" />
+                <stop offset="1" stop-color="#22D3EE" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="brand-wordmark">NEXUS AI</span>
+        </a>
+
+        <!-- Zone 2: Primary Desktop Navigation -->
+        <nav class="primary-nav" aria-label="Primary Navigation">
+          <a href="#overview" class="nav-link active" data-section="overview">Overview</a>
+          <a href="#infrastructure" class="nav-link" data-section="infrastructure">
+            Cloud Infrastructure
+          </a>
+          <a href="#data-intelligence" class="nav-link" data-section="data-intelligence">
+            Data Intelligence
+          </a>
+          <a href="#ai-models" class="nav-link" data-section="ai-models">AI Models</a>
+          <a href="#analytics" class="nav-link" data-section="analytics">Analytics</a>
+        </nav>
+
+        <!-- Zone 3: Action & Utility Controls -->
+        <div class="header-actions">
+          <button
+            type="button"
+            class="icon-btn"
+            id="theme-toggle-btn"
+            aria-label="Toggle light and dark theme"
+            title="Switch theme"
+          >
+            <i data-lucide="sun" class="theme-icon-sun" aria-hidden="true"></i>
+            <i data-lucide="moon" class="theme-icon-moon" aria-hidden="true"></i>
+          </button>
+
+          <!-- Notification Dropdown -->
+          <div class="popover-anchor">
+            <button
+              type="button"
+              class="icon-btn"
+              id="notifications-btn"
+              aria-label="Open notifications"
+              aria-expanded="false"
+              aria-controls="notifications-panel"
+            >
+              <i data-lucide="bell" aria-hidden="true"></i>
+              <span class="unread-counter" id="unread-counter">3</span>
+            </button>
+
+            <div
+              class="dropdown-panel notifications-panel"
+              id="notifications-panel"
+              role="region"
+              aria-label="Platform Notifications"
+              hidden
+            >
+              <div class="dropdown-header">
+                <div>
+                  <h3 class="dropdown-title">Notifications</h3>
+                  <p class="dropdown-subtitle" id="notifications-summary">3 unread alerts</p>
+                </div>
+                <button type="button" class="text-action-btn" id="mark-all-read-btn">
+                  Mark all read
+                </button>
+              </div>
+              <ul class="notification-list" id="notification-list"></ul>
+            </div>
+          </div>
+
+          <!-- Profile / Avatar Dropdown -->
+          <div class="popover-anchor">
+            <button
+              type="button"
+              class="profile-trigger"
+              id="profile-btn"
+              aria-label="Open workspace profile menu"
+              aria-expanded="false"
+              aria-controls="profile-panel"
+            >
+              <span class="avatar-frame">
+                <img
+                  src="./assets/images/avatar-architect.jpg"
+                  alt="Elena Vance, Principal Cloud Architect"
+                  referrerpolicy="no-referrer"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                />
+                <span class="avatar-fallback" aria-hidden="true">EV</span>
+              </span>
+              <span class="profile-meta">
+                <span class="profile-name">Elena Vance</span>
+              </span>
+              <i data-lucide="chevron-down" class="chevron-icon" aria-hidden="true"></i>
+            </button>
+
+            <div
+              class="dropdown-panel profile-panel"
+              id="profile-panel"
+              role="menu"
+              aria-label="Account Menu"
+              hidden
+            >
+              <div class="profile-card-head">
+                <p class="profile-card-name">Elena Vance</p>
+                <p class="profile-card-role">Principal Cloud Architect · Enterprise Org</p>
+              </div>
+              <div class="dropdown-divider"></div>
+              <button type="button" class="menu-item" data-nav-target="#overview">
+                <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+                <span>Command Overview</span>
+              </button>
+              <button type="button" class="menu-item" data-nav-target="#activity">
+                <i data-lucide="activity" aria-hidden="true"></i>
+                <span>Audit &amp; Activity Log</span>
+              </button>
+              <button type="button" class="menu-item" id="open-docs-from-profile">
+                <i data-lucide="book-open" aria-hidden="true"></i>
+                <span>Architecture Docs</span>
+              </button>
+              <div class="dropdown-divider"></div>
+              <button type="button" class="menu-item" id="profile-refresh-btn">
+                <i data-lucide="refresh-cw" aria-hidden="true"></i>
+                <span>Sync Telemetry Snapshot</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Mobile Navigation Drawer Trigger -->
+          <button
+            type="button"
+            class="icon-btn mobile-menu-btn"
+            id="mobile-menu-btn"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav-drawer"
+          >
+            <i data-lucide="menu" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Drawer -->
+      <div class="mobile-nav-drawer" id="mobile-nav-drawer" hidden>
+        <nav class="mobile-nav-links" aria-label="Mobile Navigation">
+          <a href="#overview" class="mobile-nav-link">Overview</a>
+          <a href="#infrastructure" class="mobile-nav-link">Cloud Infrastructure</a>
+          <a href="#data-intelligence" class="mobile-nav-link">Data Intelligence</a>
+          <a href="#ai-models" class="mobile-nav-link">AI Models</a>
+          <a href="#analytics" class="mobile-nav-link">Analytics</a>
+          <a href="#activity" class="mobile-nav-link">Recent Activity</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero Section -->
+      <section class="hero-section" id="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="status-line">
+              <i data-lucide="check-circle-2" class="status-icon-ok" aria-hidden="true"></i>
+              <span>All systems operational</span>
+              <span class="sep" aria-hidden="true">·</span>
+              <span class="muted-text">Simulated enterprise telemetry</span>
+            </div>
+
+            <h1 class="hero-title">Intelligence Beyond Infrastructure.</h1>
+
+            <p class="hero-subtitle">
+              Unify your cloud infrastructure, data pipelines, and AI operations into one
+              intelligent command center.
+            </p>
+
+            <div class="hero-cta-row">
+              <a href="#overview" class="btn btn-primary" id="hero-explore-btn">
+                <span>Explore Dashboard</span>
+                <i data-lucide="arrow-right" aria-hidden="true"></i>
+              </a>
+              <a href="#infrastructure" class="btn btn-secondary" id="hero-discover-btn">
+                <span>Discover Platform</span>
+              </a>
+            </div>
+
+            <dl class="hero-proof-strip">
+              <div class="proof-item">
+                <dt>Managed Regions</dt>
+                <dd class="tabular-nums">6 Active Zones</dd>
+              </div>
+              <div class="proof-item">
+                <dt>Pipeline Throughput</dt>
+                <dd class="tabular-nums">18.4 TB / day</dd>
+              </div>
+              <div class="proof-item">
+                <dt>Model SLA</dt>
+                <dd class="tabular-nums">99.99% Uptime</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="hero-visual">
+            <div class="hero-media-frame">
+              <img
+                src="./assets/images/hero-cloud-mesh.jpg"
+                alt="NEXUS AI interconnected cloud topology and neural inference mesh"
+                referrerpolicy="no-referrer"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+              />
+              <div class="hero-media-fallback" aria-hidden="true">
+                <svg viewBox="0 0 400 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M40 120 L140 60 L260 95 L360 55 M140 60 L180 185 L260 95 M40 120 L180 185 L340 170 L260 95"
+                    stroke="rgba(139, 92, 246, 0.45)"
+                    stroke-width="1.5"
+                  />
+                  <circle cx="140" cy="60" r="6" fill="#8B5CF6" />
+                  <circle cx="260" cy="95" r="7" fill="#22D3EE" />
+                  <circle cx="180" cy="185" r="5" fill="#22C55E" />
+                </svg>
+              </div>
+
+              <!-- Interactive Topology Node Buttons -->
+              <div class="topology-overlay">
+                <button
+                  type="button"
+                  class="topology-hotspot hotspot-compute"
+                  data-scroll-target="#infrastructure"
+                >
+                  <span class="hotspot-title">Compute Mesh</span>
+                  <span class="hotspot-meta tabular-nums">48 EC2 · 2.4M Lambda</span>
+                </button>
+                <button
+                  type="button"
+                  class="topology-hotspot hotspot-pipeline"
+                  data-scroll-target="#data-intelligence"
+                >
+                  <span class="hotspot-title">Data Lakehouse</span>
+                  <span class="hotspot-meta tabular-nums">248.6 TB S3 · 126 Glue</span>
+                </button>
+                <button
+                  type="button"
+                  class="topology-hotspot hotspot-ai"
+                  data-scroll-target="#ai-models"
+                >
+                  <span class="hotspot-title">Inference Engine</span>
+                  <span class="hotspot-meta tabular-nums">98.7% Accuracy · 29ms avg</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section C: Platform Overview Dashboard -->
+      <section class="section-block" id="overview" data-animate>
+        <div class="container">
+          <div class="section-header-bar">
+            <div>
+              <h2 class="section-title">Platform Overview</h2>
+              <div class="section-meta-row">
+                <span class="live-clock tabular-nums" id="live-clock">Loading timestamp...</span>
+                <span class="sep" aria-hidden="true">·</span>
+                <span class="muted-text">Interactive sample telemetry</span>
+              </div>
+            </div>
+
+            <div class="dashboard-controls">
+              <div class="segmented-control" role="group" aria-label="Overview timeframe">
+                <button type="button" class="seg-btn active" data-timeframe="24h">24H</button>
+                <button type="button" class="seg-btn" data-timeframe="7d">7D</button>
+                <button type="button" class="seg-btn" data-timeframe="30d">30D</button>
+              </div>
+
+              <button type="button" class="btn btn-secondary btn-sm" id="refresh-dashboard-btn">
+                <i data-lucide="refresh-cw" aria-hidden="true"></i>
+                <span>Refresh Metrics</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="kpi-grid">
+            <!-- KPI 1 -->
+            <article class="kpi-card" data-kpi="storage">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Cloud Storage</span>
+                <span class="kpi-icon-wrap" aria-hidden="true">
+                  <i data-lucide="hard-drive"></i>
+                </span>
+              </div>
+              <div class="kpi-value-row">
+                <span class="kpi-value tabular-nums" id="kpi-storage-val">248.6 TB</span>
+                <span class="kpi-delta positive tabular-nums" id="kpi-storage-delta">+4.2%</span>
+              </div>
+              <div class="kpi-footer">
+                <span class="kpi-context" id="kpi-storage-context">Across 14 S3 lakehouse buckets</span>
+                <svg class="sparkline" id="spark-storage" viewBox="0 0 120 32" aria-hidden="true"></svg>
+              </div>
+            </article>
+
+            <!-- KPI 2 -->
+            <article class="kpi-card" data-kpi="processed">
+              <div class="kpi-top">
+                <span class="kpi-label">Data Processed Today</span>
+                <span class="kpi-icon-wrap" aria-hidden="true">
+                  <i data-lucide="database"></i>
+                </span>
+              </div>
+              <div class="kpi-value-row">
+                <span class="kpi-value tabular-nums" id="kpi-processed-val">18.4 TB</span>
+                <span class="kpi-delta positive tabular-nums" id="kpi-processed-delta">+12.8%</span>
+              </div>
+              <div class="kpi-footer">
+                <span class="kpi-context" id="kpi-processed-context">126 Glue ETL &amp; streaming jobs</span>
+                <svg class="sparkline" id="spark-processed" viewBox="0 0 120 32" aria-hidden="true"></svg>
+              </div>
+            </article>
+
+            <!-- KPI 3 -->
+            <article class="kpi-card" data-kpi="accuracy">
+              <div class="kpi-top">
+                <span class="kpi-label">AI Model Accuracy</span>
+                <span class="kpi-icon-wrap" aria-hidden="true">
+                  <i data-lucide="brain-circuit"></i>
+                </span>
+              </div>
+              <div class="kpi-value-row">
+                <span class="kpi-value tabular-nums" id="kpi-accuracy-val">98.7%</span>
+                <span class="kpi-delta positive tabular-nums" id="kpi-accuracy-delta">+0.4%</span>
+              </div>
+              <div class="kpi-footer">
+                <span class="kpi-context" id="kpi-accuracy-context">Weighted across 3 active models</span>
+                <svg class="sparkline" id="spark-accuracy" viewBox="0 0 120 32" aria-hidden="true"></svg>
+              </div>
+            </article>
+
+            <!-- KPI 4 -->
+            <article class="kpi-card" data-kpi="uptime">
+              <div class="kpi-top">
+                <span class="kpi-label">Infrastructure Uptime</span>
+                <span class="kpi-icon-wrap" aria-hidden="true">
+                  <i data-lucide="shield-check"></i>
+                </span>
+              </div>
+              <div class="kpi-value-row">
+                <span class="kpi-value tabular-nums" id="kpi-uptime-val">99.99%</span>
+                <span class="kpi-delta neutral tabular-nums" id="kpi-uptime-delta">0 incidents</span>
+              </div>
+              <div class="kpi-footer">
+                <span class="kpi-context" id="kpi-uptime-context">Multi-AZ failover verified</span>
+                <svg class="sparkline" id="spark-uptime" viewBox="0 0 120 32" aria-hidden="true"></svg>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section D: Cloud Infrastructure -->
+      <section class="section-block" id="infrastructure" data-animate>
+        <div class="container">
+          <div class="section-header-bar">
+            <div>
+              <h2 class="section-title">Cloud Infrastructure</h2>
+              <p class="section-subtitle">
+                Unified resource telemetry across storage, serverless compute, edge delivery, and
+                analytical warehouses.
+              </p>
+            </div>
+
+            <div class="infra-toolbar">
+              <div class="search-field">
+                <i data-lucide="search" aria-hidden="true"></i>
+                <input
+                  type="search"
+                  id="infra-search-input"
+                  placeholder="Filter services..."
+                  aria-label="Filter cloud infrastructure services"
+                />
+              </div>
+
+              <div class="segmented-control" role="group" aria-label="Infrastructure category">
+                <button type="button" class="seg-btn active" data-infra-filter="all">All</button>
+                <button type="button" class="seg-btn" data-infra-filter="storage">Storage &amp; Data</button>
+                <button type="button" class="seg-btn" data-infra-filter="compute">Compute &amp; Edge</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="infra-grid" id="infra-grid"></div>
+          <div class="empty-state" id="infra-empty-state" hidden>
+            <p>No cloud services match your current filter.</p>
+            <button type="button" class="btn btn-secondary btn-sm" id="reset-infra-filter-btn">
+              Reset Filters
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section E: Data Intelligence & Pipeline -->
+      <section class="section-block" id="data-intelligence" data-animate>
+        <div class="container">
+          <div class="section-header-bar">
+            <div>
+              <h2 class="section-title">Data Intelligence Pipeline</h2>
+              <p class="section-subtitle">
+                End-to-end streaming ingestion, automated Glue transformation, and Redshift
+                warehouse synchronization.
+              </p>
+            </div>
+
+            <div class="pipeline-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="run-pipeline-btn">
+                <i data-lucide="play" aria-hidden="true"></i>
+                <span>Run Pipeline Batch</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="surface-panel pipeline-shell">
+            <!-- Interactive 5-Stage Pipeline Track -->
+            <div class="pipeline-track" id="pipeline-track" role="tablist" aria-label="Pipeline stages">
+              <!-- Populated by script.js -->
+            </div>
+
+            <!-- Selected Stage Telemetry Inspector -->
+            <div class="pipeline-detail-grid" id="pipeline-detail-panel" role="tabpanel">
+              <div class="pipeline-detail-main">
+                <div class="detail-eyebrow" id="stage-eyebrow">Stage 1 of 5 · Ingestion Layer</div>
+                <h3 class="detail-heading" id="stage-title">Data Sources</h3>
+                <p class="detail-desc" id="stage-desc">
+                  Real-time telemetry streams from ERP connectors, application webhooks, and IoT
+                  edge collectors.
+                </p>
+
+                <div class="stage-progress-block">
+                  <div class="stage-progress-labels">
+                    <span>Pipeline Completion</span>
+                    <span class="tabular-nums" id="stage-completion-pct">98.4%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div
+                      class="progress-fill"
+                      id="stage-completion-bar"
+                      style="width: 98.4%"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pipeline-detail-metrics">
+                <div class="metric-cell">
+                  <span class="metric-cell-label">Processing Status</span>
+                  <span class="metric-cell-value status-text-ok" id="stage-status">
+                    <i data-lucide="check-circle-2" aria-hidden="true"></i>
+                    <span>Streaming Nominal</span>
+                  </span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-cell-label">Records Processed</span>
+                  <span class="metric-cell-value tabular-nums" id="stage-records">42,840,120</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-cell-label">Avg Throughput</span>
+                  <span class="metric-cell-value tabular-nums" id="stage-throughput">1.94 GB/s</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-cell-label">Validation Pass Rate</span>
+                  <span class="metric-cell-value tabular-nums" id="stage-sla">99.97%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sample Processing Activity Table -->
+            <div class="pipeline-batches-wrap">
+              <div class="subtable-header">
+                <h4>Recent Batch Processing Jobs</h4>
+                <span class="muted-text tabular-nums" id="batch-summary-label">
+                  4 active streams · Updated just now
+                </span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Dataset / Stream</th>
+                      <th>Pipeline Stage</th>
+                      <th>Status</th>
+                      <th class="num-col">Records</th>
+                      <th class="num-col">Completion</th>
+                      <th class="num-col">Duration</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pipeline-jobs-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section F: AI Intelligence -->
+      <section class="section-block" id="ai-models" data-animate>
+        <div class="container">
+          <div class="section-header-bar">
+            <div>
+              <h2 class="section-title">AI Intelligence Models</h2>
+              <p class="section-subtitle">
+                Production inference endpoints monitored for accuracy drift, token throughput, and
+                tail latency.
+              </p>
+            </div>
+
+            <button type="button" class="btn btn-secondary btn-sm" id="benchmark-models-btn">
+              <i data-lucide="gauge" aria-hidden="true"></i>
+              <span>Run Benchmark Suite</span>
+            </button>
+          </div>
+
+          <div class="models-grid" id="models-grid"></div>
+
+          <!-- Model Performance Comparison Matrix -->
+          <div class="surface-panel comparison-panel">
+            <div class="comparison-head">
+              <div>
+                <h3>Model Performance Comparison</h3>
+                <p class="muted-text">
+                  Normalized validation accuracy and inference speed across deployed enterprise
+                  endpoints.
+                </p>
+              </div>
+              <div class="comparison-legend">
+                <span class="legend-item">
+                  <span class="legend-swatch swatch-violet"></span>
+                  <span>Accuracy (%)</span>
+                </span>
+                <span class="legend-item">
+                  <span class="legend-swatch swatch-cyan"></span>
+                  <span>Latency Efficiency</span>
+                </span>
+              </div>
+            </div>
+            <div class="comparison-bars" id="model-comparison-bars"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section G: Analytics (Chart.js) -->
+      <section class="section-block" id="analytics" data-animate>
+        <div class="container">
+          <div class="section-header-bar">
+            <div>
+              <h2 class="section-title">Operational Analytics</h2>
+              <p class="section-subtitle">
+                Interactive multi-series telemetry across cloud capacity, daily pipeline volume, and
+                AI model benchmarks.
+              </p>
+            </div>
+
+            <div class="segmented-control" role="group" aria-label="Analytics range">
+              <button type="button" class="seg-btn active" data-chart-range="7d">7 Days</button>
+              <button type="button" class="seg-btn" data-chart-range="30d">30 Days</button>
+              <button type="button" class="seg-btn" data-chart-range="90d">90 Days</button>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <!-- Chart 1: Cloud Resource Consumption Over Time -->
+            <article class="surface-panel chart-card chart-card-wide">
+              <div class="chart-card-head">
+                <div>
+                  <h3>Cloud Resource Consumption Over Time</h3>
+                  <p class="chart-meta">Compute utilization (%) vs. S3 storage growth (TB)</p>
+                </div>
+                <span class="chart-kpi-inline tabular-nums" id="chart-resource-summary">
+                  Peak Compute 76.4% · 248.6 TB
+                </span>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="chart-resource-consumption" aria-label="Cloud resource consumption over time"></canvas>
+                <div class="chart-fallback" id="fallback-resource" hidden></div>
+              </div>
+            </article>
+
+            <!-- Chart 2: Daily Data Processing Volume -->
+            <article class="surface-panel chart-card">
+              <div class="chart-card-head">
+                <div>
+                  <h3>Daily Data Processing Volume</h3>
+                  <p class="chart-meta">Raw ingested vs. curated warehouse TB</p>
+                </div>
+                <span class="chart-kpi-inline tabular-nums" id="chart-volume-summary">
+                  18.4 TB avg / day
+                </span>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="chart-data-volume" aria-label="Daily data processing volume"></canvas>
+                <div class="chart-fallback" id="fallback-volume" hidden></div>
+              </div>
+            </article>
+
+            <!-- Chart 3: AI Model Performance Comparison -->
+            <article class="surface-panel chart-card">
+              <div class="chart-card-head">
+                <div>
+                  <h3>AI Model Performance Comparison</h3>
+                  <p class="chart-meta">Accuracy (%) &amp; throughput score by endpoint</p>
+                </div>
+                <span class="chart-kpi-inline tabular-nums" id="chart-models-summary">
+                  98.7% fleet accuracy
+                </span>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="chart-model-performance" aria-label="AI model performance comparison"></canvas>
+                <div class="chart-fallback" id="fallback-models" hidden></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section H: Recent Activity -->
+      <section class="section-block" id="activity" data-animate>
+        <div class="container">
+          <div class="section-header-bar">
+            <div>
+              <h2 class="section-title">Recent Platform Activity</h2>
+              <p class="section-subtitle">
+                Chronological operational log of pipeline completions, model rollouts, and health
+                verifications.
+              </p>
+            </div>
+
+            <div class="activity-toolbar">
+              <div class="segmented-control" role="group" aria-label="Activity filter">
+                <button type="button" class="seg-btn active" data-activity-filter="all">All</button>
+                <button type="button" class="seg-btn" data-activity-filter="pipeline">Pipelines</button>
+                <button type="button" class="seg-btn" data-activity-filter="ai">AI Models</button>
+                <button type="button" class="seg-btn" data-activity-filter="infra">Infrastructure</button>
+              </div>
+
+              <button type="button" class="btn btn-secondary btn-sm" id="export-log-btn">
+                <i data-lucide="download" aria-hidden="true"></i>
+                <span>Export JSON</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="surface-panel activity-panel">
+            <ul class="activity-list" id="activity-list"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-brand-col">
+          <a href="#hero" class="brand-link footer-brand">
+            <svg
+              class="brand-mark"
+              width="24"
+              height="24"
+              viewBox="0 0 32 32"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <rect
+                x="2"
+                y="2"
+                width="28"
+                height="28"
+                rx="7"
+                stroke="url(#nexus-grad-footer)"
+                stroke-width="2"
+              />
+              <path
+                d="M9.5 22V10L16 16.5L22.5 10V22"
+                stroke="url(#nexus-grad-footer)"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle cx="16" cy="21" r="2" fill="#22D3EE" />
+              <defs>
+                <linearGradient
+                  id="nexus-grad-footer"
+                  x1="2"
+                  y1="2"
+                  x2="30"
+                  y2="30"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop stop-color="#8B5CF6" />
+                  <stop offset="1" stop-color="#22D3EE" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <span class="brand-wordmark">NEXUS AI</span>
+          </a>
+          <p class="footer-desc">
+            Enterprise cloud intelligence platform unifying infrastructure telemetry, lakehouse
+            data pipelines, and production AI operations.
+          </p>
+          <p class="footer-disclaimer">
+            Demonstration interface using simulated cloud and AI telemetry metrics. Not connected
+            to a live AWS account.
+          </p>
+        </div>
+
+        <div class="footer-links-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#overview">Platform Overview</a></li>
+            <li><a href="#infrastructure">Cloud Infrastructure</a></li>
+            <li><a href="#data-intelligence">Data Intelligence</a></li>
+            <li><a href="#ai-models">AI Models</a></li>
+            <li><a href="#analytics">Analytics</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links-col">
+          <h4>Resources</h4>
+          <ul>
+            <li>
+              <button type="button" class="footer-link-btn" data-modal-open="docs-modal">
+                Documentation
+              </button>
+            </li>
+            <li>
+              <button type="button" class="footer-link-btn" data-modal-open="docs-modal">
+                AWS S3 Hosting Guide
+              </button>
+            </li>
+            <li>
+              <button type="button" class="footer-link-btn" data-modal-open="privacy-modal">
+                Privacy Policy
+              </button>
+            </li>
+            <li>
+              <a href="#activity">System Activity Log</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="container footer-bottom">
+        <p>&copy; 2026 NEXUS AI Technologies. All rights reserved.</p>
+        <p class="muted-text">Static Enterprise Frontend · Ready for AWS S3</p>
+      </div>
+    </footer>
+
+    <!-- Infrastructure Inspector Modal -->
+    <div
+      class="modal-backdrop"
+      id="resource-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="resource-modal-title"
+      hidden
+    >
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <p class="modal-kicker" id="resource-modal-kicker">Resource Telemetry</p>
+            <h3 class="modal-title" id="resource-modal-title">Amazon S3 Storage</h3>
+          </div>
+          <button type="button" class="icon-btn" data-modal-close aria-label="Close modal">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="modal-body" id="resource-modal-body"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary btn-sm" data-modal-close>Close</button>
+          <button type="button" class="btn btn-primary btn-sm" id="modal-run-health-check">
+            Run Health Check
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Documentation & S3 Deployment Modal -->
+    <div
+      class="modal-backdrop"
+      id="docs-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="docs-modal-title"
+      hidden
+    >
+      <div class="modal-card modal-card-wide">
+        <div class="modal-head">
+          <div>
+            <p class="modal-kicker">Architecture &amp; Deployment</p>
+            <h3 class="modal-title" id="docs-modal-title">NEXUS AI Static Architecture &amp; AWS S3 Guide</h3>
+          </div>
+          <button type="button" class="icon-btn" data-modal-close aria-label="Close documentation">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="modal-body docs-body">
+          <h4>1. Pure Static Architecture</h4>
+          <p>
+            NEXUS AI runs natively with <strong>HTML5</strong>, <strong>CSS3</strong>, and
+            <strong>Vanilla JavaScript</strong> using relative paths (<code>./style.css</code>,
+            <code>./script.js</code>, <code>./assets/</code>). No build tool, framework runtime, or
+            backend server is required.
+          </p>
+          <h4>2. Run Locally</h4>
+          <p>
+            Open <code>index.html</code> directly in any modern browser, or serve the folder locally
+            with <code>python3 -m http.server 8080</code> or <code>npx serve .</code>.
+          </p>
+          <h4>3. Deploy to AWS S3 Static Website Hosting</h4>
+          <ol class="docs-list">
+            <li>Create an S3 bucket (e.g. <code>nexus-ai-platform</code>) in your AWS region.</li>
+            <li>
+              Enable <strong>Static website hosting</strong> under Properties and set Index
+              document to <code>index.html</code>.
+            </li>
+            <li>
+              Upload <code>index.html</code>, <code>style.css</code>, <code>script.js</code>, and
+              the <code>assets/</code> directory preserving folder structure.
+            </li>
+            <li>
+              Configure a public read bucket policy or place Amazon CloudFront in front of the
+              bucket using Origin Access Control (OAC).
+            </li>
+          </ol>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-primary btn-sm" data-modal-close>Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Privacy Policy Modal -->
+    <div
+      class="modal-backdrop"
+      id="privacy-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="privacy-modal-title"
+      hidden
+    >
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <p class="modal-kicker">Legal &amp; Compliance</p>
+            <h3 class="modal-title" id="privacy-modal-title">Privacy Policy</h3>
+          </div>
+          <button type="button" class="icon-btn" data-modal-close aria-label="Close privacy policy">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="modal-body docs-body">
+          <p>
+            This NEXUS AI web application is an interactive frontend product demonstration. All
+            displayed metrics, cloud resource figures, AI model telemetry, and pipeline events are
+            simulated locally inside your browser.
+          </p>
+          <p>
+            Only your light/dark theme preference is saved in browser <code>localStorage</code>. No
+            personal data, credentials, or external telemetry are collected or transmitted to any
+            server.
+          </p>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-primary btn-sm" data-modal-close>Understood</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Accessible Toast Feedback Region -->
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>
